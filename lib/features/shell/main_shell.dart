@@ -22,26 +22,43 @@ class _MainShellState extends State<MainShell> {
     ProfileScreen(),
   ];
 
+  NavigationDestination _item(IconData icon, IconData active, String label) {
+    return NavigationDestination(
+      icon: Icon(icon, color: Colors.grey.shade600),
+      selectedIcon: Icon(active, color: kPrimary),
+      label: label,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _pages[_idx],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex:        _idx,
-        onTap:               (i) => setState(() => _idx = i),
-        type:                BottomNavigationBarType.fixed,
-        selectedItemColor:   kPrimary,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined), label: 'Home'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.menu), label: 'Menu'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart_outlined), label: 'Cart'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline), label: 'Profile'),
-        ],
+      // IndexedStack keeps each tab's scroll position and state
+      body: IndexedStack(index: _idx, children: _pages),
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            final selected = states.contains(WidgetState.selected);
+            return TextStyle(
+              fontSize: 12,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? kPrimary : Colors.grey.shade600,
+            );
+          }),
+        ),
+        child: NavigationBar(
+          height: 70,
+          backgroundColor: Colors.white,
+          indicatorColor: kPrimary.withAlpha(36),
+          selectedIndex: _idx,
+          onDestinationSelected: (i) => setState(() => _idx = i),
+          destinations: [
+            _item(Icons.home_outlined, Icons.home_rounded, 'Home'),
+            _item(Icons.restaurant_menu_outlined, Icons.restaurant_menu, 'Menu'),
+            _item(Icons.shopping_cart_outlined, Icons.shopping_cart, 'Cart'),
+            _item(Icons.person_outline, Icons.person, 'Profile'),
+          ],
+        ),
       ),
     );
   }
